@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="ko">
+ <head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260826-05-4fbd04e","C":{"Abril Fatface":"YACgEZbkUVE,0","Alfa Slab One":"YACgEYS9sJU,0","Anton":"YACgEcYqQ-A,0","Archivo":"YAHO2-t-jNE,0","Arial":"YAGyDvJ_4Ts,0","Bebas Neue":"YACgESME5ew,0","Bricolage Grotesque":"YAFyMcdwzpc,0","Canva Sans":"YAFLd8sKbwc,2","Caveat":"YALBs2ploWQ,0","Comic Sans MS":"YAHO2VMiyZo,0","Cormorant Garamond":"YAFdJhX-538,0","Courier New":"YAGzXiGs0_8,0","DM Sans":"YAD1aU3sLnI,0","DM Serif Display":"YAD1aYG82rc,0","Forum":"YACgEcnnqB4,0","Fraunces":"YAEul-FRQw4,0","Georgia":"YAGzXkO0pEM,0","Helvetica Neue":"YAFcf6CtJfI,0","Impact":"YAFcfnjI7Vk,0","Inter":"YAFdJvSyp_k,3","Iowan Old Style":"YAGNIFa8j9o,0","Jacques Francois":"YAHO2a5g66Q,0","JetBrains Mono":"YAFdJksXcAk,0","Libre Baskerville":"YACgEUFdPdA,0","Manrope":"YAHO2b2feC4,0","Merriweather":"YACgEXvHxxs,0","Montserrat":"YADLjI9qxTA,0","Nunito":"YACgEX8C5Gg,0","Oleo Script":"YACgEQQ14jI,0","Phantom Sans":"YAHO2E8Pb88,0","Playfair Display":"YACgEYmuCJE,0","Poppins":"YAFdJjbTu24,1","Press Start 2P":"YAFyGr-8pmQ,0","Quicksand":"YADWjpfPmdk,0","Raleway":"YACgEVg3xZg,0","Segoe UI":"YAHNdRD1Klw,0","Source Sans 3":"YAG4lO1Mj10,0","Spectral":"YAHO2rVUHIM,0","Times New Roman":"YAGzXW3gftg,0","Times":"YAGzXW3gftg,0","Ubuntu":"YACgERDU--Q,0","Work Sans":"YAGXhLOKv44,0","Yellowtail":"YACgEYG4kG4,0","ui-monospace":"YADlN8CFZ8Q,0","ui-sans-serif":"YACkoN-xg4g,0"}}');</script><script src="/_sdk/50d846425a1e5082.telemetry_sdk.js" integrity="sha512-Otbex+ztlVbcEGql0rXGd/3E3ee/hqAntg6DeuUEMG6pIPbXGOSvZbFZVzknAXi1tH/itQ+ijEhOTr2aWj6CXg=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>분리배출 연습 게임</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&amp;family=Jua&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #183343;
+      --cream: #fffbed;
+      --line: #dce7d5;
+      --plastic: #46a9de;
+      --paper: #f4b942;
+      --can: #9c78cf;
+      --trash: #6f9b7d;
+      --correct: #16875a;
+      --wrong: #d96a45;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 5px solid #183343;
+      outline-offset: 4px;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      padding: clamp(16px, 2.5vw, 34px);
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(255, 255, 255, 0.68) 0 5px, transparent 6px),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.7) 0 8px, transparent 9px),
+        radial-gradient(circle at 82% 80%, rgba(255, 255, 255, 0.6) 0 5px, transparent 6px);
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 15px 22px;
+      border: 3px solid rgba(24, 51, 67, 0.12);
+      border-radius: 26px;
+      box-shadow: 0 7px 0 rgba(24, 51, 67, 0.09);
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .earth-badge {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      border-radius: 18px;
+      background: #d9f3db;
+      font-size: 31px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-family: "Jua", sans-serif;
+      line-height: 1.1;
+    }
+
+    .progress-box {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border-radius: 17px;
+      background: #edf5e9;
+      color: #31574a;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .game-board {
+      overflow: hidden;
+      border: 3px solid rgba(24, 51, 67, 0.13);
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 10px 0 rgba(24, 51, 67, 0.1);
+    }
+
+    .instruction-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 55px;
+      padding: 10px 20px;
+      background: #dff2d5;
+      text-align: center;
+    }
+
+    .instruction-strip p {
+      margin: 0;
+    }
+
+    .question-panel {
+      display: none;
+      padding: clamp(18px, 3vw, 34px);
+      animation: rise-in 0.32s ease-out;
+    }
+
+    .question-panel.active {
+      display: block;
+    }
+
+    .question-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.95fr) minmax(460px, 1.4fr);
+      gap: clamp(22px, 3vw, 40px);
+      align-items: center;
+    }
+
+    .picture-stage {
+      display: flex;
+      min-height: 305px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 4px dashed #cde2c4;
+      border-radius: 29px;
+      background: #f5fbf0;
+      padding: 20px;
+    }
+
+    .object-emoji {
+      line-height: 1;
+      font-size: clamp(110px, 13vw, 175px);
+      filter: drop-shadow(0 9px 2px rgba(37, 78, 55, 0.14));
+      animation: gentle-bob 2.5s ease-in-out infinite;
+    }
+
+    .question-name {
+      margin: 19px 0 0;
+      color: #436353;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 800;
+    }
+
+    .question-content {
+      min-width: 0;
+    }
+
+    .question-content h2 {
+      margin: 0 0 23px;
+      font-family: "Jua", sans-serif;
+      line-height: 1.25;
+    }
+
+    .bin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .bin-button {
+      min-height: 112px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 23px;
+      text-align: left;
+      color: #ffffff;
+      box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.13), 0 5px 0 rgba(24, 51, 67, 0.1);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .bin-button:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.04);
+    }
+
+    .bin-button:active {
+      transform: translateY(3px);
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14);
+    }
+
+    .bin-button:disabled {
+      cursor: default;
+      opacity: 0.64;
+      transform: none;
+    }
+
+    .bin-symbol {
+      display: grid;
+      place-items: center;
+      width: 65px;
+      height: 76px;
+      flex: 0 0 auto;
+      border: 3px solid rgba(255, 255, 255, 0.7);
+      border-radius: 16px 16px 21px 21px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 38px;
+    }
+
+    .bin-symbol::before {
+      content: "";
+      position: absolute;
+    }
+
+    .bin-label {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .plastic { background: var(--plastic); }
+    .paper { background: var(--paper); }
+    .can-glass { background: var(--can); }
+    .general { background: var(--trash); }
+
+    .feedback-area {
+      min-height: 78px;
+      margin-top: 18px;
+    }
+
+    .feedback-message {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 68px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      text-align: center;
+      animation: pop-in 0.24s ease-out;
+    }
+
+    .feedback-message.show {
+      display: flex;
+    }
+
+    .correct-feedback {
+      background: #dff7e9;
+      color: #12643f;
+    }
+
+    .retry-feedback {
+      background: #fff0e8;
+      color: #a74929;
+    }
+
+    .feedback-message span {
+      font-size: 30px;
+    }
+
+    .feedback-message p {
+      margin: 0;
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+      min-height: 67px;
+      margin-top: 9px;
+    }
+
+    .next-button,
+    .restart-button {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 220px;
+      border: 0;
+      border-radius: 19px;
+      padding: 15px 22px;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.13);
+      transition: transform 0.16s ease;
+    }
+
+    .next-button.show,
+    .restart-button.show {
+      display: inline-flex;
+    }
+
+    .next-button:active,
+    .restart-button:active {
+      transform: translateY(3px);
+    }
+
+    .completion-panel {
+      display: none;
+      min-height: 500px;
+      align-items: center;
+      justify-content: center;
+      padding: 34px;
+      text-align: center;
+      animation: rise-in 0.4s ease-out;
+    }
+
+    .completion-panel.active {
+      display: flex;
+    }
+
+    .completion-card {
+      max-width: 680px;
+    }
+
+    .celebrate-icons {
+      margin-bottom: 16px;
+      font-size: clamp(52px, 6vw, 78px);
+      letter-spacing: 8px;
+    }
+
+    .completion-card h2 {
+      margin: 0 0 13px;
+      font-family: "Jua", sans-serif;
+      line-height: 1.2;
+    }
+
+    .completion-card p {
+      margin: 0 0 25px;
+    }
+
+    @keyframes gentle-bob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 700px) {
+      .app-wrapper {
+        padding: 12px;
+      }
+
+      .game-header {
+        padding: 12px 14px;
+        border-radius: 21px;
+      }
+
+      .earth-badge {
+        display: none;
+      }
+
+      .progress-box {
+        padding: 8px 10px;
+      }
+
+      .question-layout {
+        grid-template-columns: 1fr;
+        gap: 17px;
+      }
+
+      .picture-stage {
+        min-height: 165px;
+        padding: 12px;
+      }
+
+      .object-emoji {
+        font-size: 105px;
+      }
+
+      .question-name {
+        margin-top: 8px;
+      }
+
+      .bin-button {
+        min-height: 87px;
+        padding: 10px;
+        border-radius: 17px;
+      }
+
+      .bin-symbol {
+        width: 48px;
+        height: 56px;
+        font-size: 28px;
+      }
+
+      .next-row {
+        justify-content: center;
+      }
+    }
+  </style>
+  <script src="/_sdk/b3bf9e8ac58e6ad6.data_sdk.js" type="text/javascript" integrity="sha512-otc1u9NYq9Ms5Jt//7vmhrrqR5CLPr8Jdgs6741gqniClfLMcfmC+jK/cKuQdhLv6G0esJ/FzaMS9tv0T/vj/Q=="></script>
+  <script src="/_sdk/a27879be4562f807.resizing_sdk.js" type="text/javascript" integrity="sha512-trcxRwz+QLrzK0Dqg95xqVRryR7WtWui2YopXyzOIr3WMde3j/xCRgT63/b/EAg7klDsAOuHzoRgoryhwm8QFw=="></script>
+ </head>
+ <body data-template-id="__page-root">
+  <div class="app-wrapper">
+   <div class="game-shell">
+    <header data-template-id="game-header" class="game-header canva-header">
+     <div class="title-group">
+      <div class="earth-badge" aria-hidden="true">
+       🌍
+      </div>
+      <div>
+       <h1 data-template-id="game-title" class="canva-text"></h1>
+      </div>
+     </div>
+     <div class="progress-box" aria-live="polite"><span id="progress-text">1 / 8</span>
+     </div>
+    </header>
+    <main data-template-id="game-board" class="game-board canva-panel">
+     <section data-template-id="instruction-strip" class="instruction-strip canva-banner" aria-label="게임 안내">
+      <p data-template-id="instruction-text" class="canva-text"></p>
+     </section>
+     <section id="question-1" class="question-panel active" aria-labelledby="question-1-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="페트병 그림">
+        <div class="object-emoji" aria-hidden="true">
+         🧴
+        </div>
+        <p data-template-id="q1-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q1-title" class="canva-text" id="question-1-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(1, 'plastic')"><span class="bin-symbol" aria-hidden="true">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(1, 'paper')"><span class="bin-symbol" aria-hidden="true">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(1, 'can-glass')"><span class="bin-symbol" aria-hidden="true">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(1, 'general')"><span class="bin-symbol" aria-hidden="true">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-1">
+          <span aria-hidden="true">🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-1">
+          <span aria-hidden="true">🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-1" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(1)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-2" class="question-panel" aria-labelledby="question-2-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="신문 그림">
+        <div class="object-emoji" aria-hidden="true">
+         📰
+        </div>
+        <p data-template-id="q2-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q2-title" class="canva-text" id="question-2-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(2, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(2, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(2, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(2, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-2">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-2">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-2" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(2)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-3" class="question-panel" aria-labelledby="question-3-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="음료 캔 그림">
+        <div class="object-emoji" aria-hidden="true">
+         🥫
+        </div>
+        <p data-template-id="q3-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q3-title" class="canva-text" id="question-3-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(3, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(3, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(3, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(3, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-3">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-3">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-3" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(3)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-4" class="question-panel" aria-labelledby="question-4-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="바나나 껍질 그림">
+        <div class="object-emoji" aria-hidden="true">
+         🍌
+        </div>
+        <p data-template-id="q4-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q4-title" class="canva-text" id="question-4-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(4, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(4, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(4, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(4, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-4">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-4">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-4" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(4)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-5" class="question-panel" aria-labelledby="question-5-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="유리병 그림">
+        <div class="object-emoji" aria-hidden="true">
+         🍾
+        </div>
+        <p data-template-id="q5-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q5-title" class="canva-text" id="question-5-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(5, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(5, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(5, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(5, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-5">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-5">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-5" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(5)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-6" class="question-panel" aria-labelledby="question-6-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="종이 상자 그림">
+        <div class="object-emoji" aria-hidden="true">
+         📦
+        </div>
+        <p data-template-id="q6-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q6-title" class="canva-text" id="question-6-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(6, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(6, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(6, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(6, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-6">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-6">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-6" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(6)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-7" class="question-panel" aria-labelledby="question-7-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="비닐봉지 그림">
+        <div class="object-emoji" aria-hidden="true">
+         🛍️
+        </div>
+        <p data-template-id="q7-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q7-title" class="canva-text" id="question-7-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(7, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(7, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(7, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(7, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-7">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-7">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-7" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(7)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="question-8" class="question-panel" aria-labelledby="question-8-title">
+      <div class="question-layout">
+       <div class="picture-stage" aria-label="깨진 접시 그림">
+        <div class="object-emoji" aria-hidden="true">
+         🍽️
+        </div>
+        <p data-template-id="q8-object-name" class="question-name canva-text"></p>
+       </div>
+       <div class="question-content">
+        <h2 data-template-id="q8-title" class="canva-text" id="question-8-title"></h2>
+        <div class="bin-grid"><button type="button" class="bin-button plastic" data-answer="plastic" onclick="chooseAnswer(8, 'plastic')"><span class="bin-symbol">♻️</span><span data-template-id="bin-plastic" class="bin-label canva-text"></span></button> <button type="button" class="bin-button paper" data-answer="paper" onclick="chooseAnswer(8, 'paper')"><span class="bin-symbol">📄</span><span data-template-id="bin-paper" class="bin-label canva-text"></span></button> <button type="button" class="bin-button can-glass" data-answer="can-glass" onclick="chooseAnswer(8, 'can-glass')"><span class="bin-symbol">🥫</span><span data-template-id="bin-can-glass" class="bin-label canva-text"></span></button> <button type="button" class="bin-button general" data-answer="general" onclick="chooseAnswer(8, 'general')"><span class="bin-symbol">🗑️</span><span data-template-id="bin-general" class="bin-label canva-text"></span></button>
+        </div>
+        <div class="feedback-area" aria-live="polite">
+         <div class="feedback-message correct-feedback" id="correct-8">
+          <span>🎉</span>
+          <p data-template-id="correct-message" class="canva-text"></p>
+         </div>
+         <div class="feedback-message retry-feedback" id="retry-8">
+          <span>🙂</span>
+          <p data-template-id="retry-message" class="canva-text"></p>
+         </div>
+        </div>
+        <div class="next-row">
+         <button type="button" id="next-8" class="next-button canva-button" data-template-id="next-button" onclick="nextQuestion(8)"><span data-template-id="next-button-text" class="canva-text"></span><i data-lucide="arrow-right"></i></button>
+        </div>
+       </div>
+      </div>
+     </section>
+     <section id="completion-panel" class="completion-panel" aria-labelledby="complete-title">
+      <div class="completion-card">
+       <div class="celebrate-icons" aria-hidden="true">
+        🌍 🎊 ♻️
+       </div>
+       <h2 data-template-id="complete-title" class="canva-text" id="complete-title"></h2>
+       <p data-template-id="complete-description" class="canva-text"></p><button type="button" id="restart-button" class="restart-button canva-button" data-template-id="restart-button" onclick="restartGame()"> <i data-lucide="rotate-ccw" aria-hidden="true"></i> <span data-template-id="restart-button-text" class="canva-text"></span> </button>
+      </div>
+     </section>
+    </main>
+   </div>
+  </div>
+  <script src="/_sdk/489148d8756906ef.editing_sdk.js" integrity="sha512-hxxSbMNp1t+UEu3j/dIQUU4MJnmsCo0Gs3iQVVS706vrCJ3Yt2+ySOlfJEaPyiyQVLjZRmn1dNVqg6M40VZZHQ=="></script>
+  <script>
+    const correctAnswers = {
+      1: "plastic",
+      2: "paper",
+      3: "can-glass",
+      4: "general",
+      5: "can-glass",
+      6: "paper",
+      7: "plastic",
+      8: "general"
+    };
+
+    function chooseAnswer(questionNumber, answer) {
+      const panel = document.getElementById("question-" + questionNumber);
+      const retryMessage = document.getElementById("retry-" + questionNumber);
+      const correctMessage = document.getElementById("correct-" + questionNumber);
+
+      if (answer !== correctAnswers[questionNumber]) {
+        retryMessage.classList.add("show");
+        setTimeout(function () {
+          retryMessage.classList.remove("show");
+        }, 1800);
+        return;
+      }
+
+      panel.querySelectorAll(".bin-button").forEach(function (button) {
+        button.disabled = true;
+      });
+
+      retryMessage.classList.remove("show");
+      correctMessage.classList.add("show");
+      document.getElementById("next-" + questionNumber).classList.add("show");
+    }
+
+    function nextQuestion(questionNumber) {
+      const currentPanel = document.getElementById("question-" + questionNumber);
+      currentPanel.classList.remove("active");
+
+      if (questionNumber === 8) {
+        document.getElementById("completion-panel").classList.add("active");
+        document.getElementById("progress-text").textContent = "완료!";
+        document.getElementById("restart-button").classList.add("show");
+        return;
+      }
+
+      const nextPanel = document.getElementById("question-" + (questionNumber + 1));
+      nextPanel.classList.add("active");
+      document.getElementById("progress-text").textContent = (questionNumber + 1) + " / 8";
+    }
+
+    function restartGame() {
+      document.querySelectorAll(".question-panel").forEach(function (panel) {
+        panel.classList.remove("active");
+        panel.querySelectorAll(".bin-button").forEach(function (button) {
+          button.disabled = false;
+        });
+        panel.querySelectorAll(".feedback-message").forEach(function (message) {
+          message.classList.remove("show");
+        });
+        panel.querySelector(".next-button").classList.remove("show");
+      });
+
+      document.getElementById("completion-panel").classList.remove("active");
+      document.getElementById("restart-button").classList.remove("show");
+      document.getElementById("question-1").classList.add("active");
+      document.getElementById("progress-text").textContent = "1 / 8";
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      lucide.createIcons();
+    });
+  </script>
+ </body>
+</html>
